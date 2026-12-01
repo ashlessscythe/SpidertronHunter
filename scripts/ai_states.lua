@@ -386,7 +386,7 @@ States.register(States.RESTOCKING, {
       local blocker = resupply_blocker(ai)
       if blocker then
         ai.wait_reason = blocker
-        alerts.notify(ai.entity, blocker == "no-ammo" and "out-of-ammo" or "needs-repair", ai)
+        alerts.notify(ai.entity, common.BLOCKER_ALERT[blocker], ai)
         return States.WAITING
       end
       if cfg.reengage_after_retreat and ai.retreat_origin then
@@ -450,11 +450,11 @@ States.register(States.WAITING, {
     end
 
     -- Parked at home after a failed restock: resume once ammo / health are back.
-    if ai.wait_reason == "no-ammo" or ai.wait_reason == "damaged" then
+    if ai.wait_reason == "no-ammo" or ai.wait_reason == "no-fuel" or ai.wait_reason == "damaged" then
       local blocker = resupply_blocker(ai)
       if blocker then
         ai.wait_reason = blocker
-        alerts.notify(spidertron, blocker == "no-ammo" and "out-of-ammo" or "needs-repair", ai)
+        alerts.notify(spidertron, common.BLOCKER_ALERT[blocker], ai)
         return
       end
       ai.wait_reason = nil

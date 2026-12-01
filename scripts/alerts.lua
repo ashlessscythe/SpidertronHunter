@@ -13,9 +13,10 @@ local LEVELS = { off = 0, important = 1, all = 2 }
 --- Minimum level at which each kind is shown.
 local KIND_LEVEL = {
   died = 1, retreat = 1, stuck = 1, ["too-dangerous"] = 1, ["out-of-ammo"] = 1, ["needs-repair"] = 1, ["low-ammo"] = 2,
+  ["out-of-fuel"] = 1, ["low-fuel"] = 2,
 }
 --- Conditions that persist until the player acts re-alert far less often.
-local KIND_COOLDOWN = { ["out-of-ammo"] = 18000, ["needs-repair"] = 18000 }
+local KIND_COOLDOWN = { ["out-of-ammo"] = 18000, ["out-of-fuel"] = 18000, ["needs-repair"] = 18000 }
 
 local ICON = { type = "item", name = "spidertron" }
 local DIED_COLOR = { r = 1, g = 0.4, b = 0.3 }
@@ -53,7 +54,7 @@ end
 
 --- Show an alert for a live spidertron.
 --- @param spidertron LuaEntity
---- @param kind "retreat"|"stuck"|"low-ammo"|"too-dangerous"|"out-of-ammo"|"needs-repair"
+--- @param kind "retreat"|"stuck"|"low-ammo"|"low-fuel"|"too-dangerous"|"out-of-ammo"|"out-of-fuel"|"needs-repair"
 --- @param ai table
 --- @param detail any? extra locale parameter (e.g. health percent)
 --- @return boolean shown

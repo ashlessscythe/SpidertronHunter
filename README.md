@@ -80,7 +80,8 @@ Patrol → Search → Move → Attack (kite) → linger / retreat / low ammo →
 - **Move:** vanilla autopilot, lake-aware via `request_path` when needed
 - **Attack:** preferred combat range; styles `hold` / `strafe` / `circle` / `flank`; acid puddle avoidance
 - **Retreat:** configurable hull/shield % threshold forces a return home
-- **Low ammo:** when on-hand ammo drops to Restock ammo % of the logistic ammo request (default 20; 0 off), return home while away from base (fallback: ammo count at enable)
+- **Low ammo:** when any weapon type's on-hand ammo drops to Restock ammo % of its logistic ammo request (default 20; 0 off), or below the Minimum loadout, return home while away from base (fallback: ammo count per weapon type at enable)
+- **Low fuel:** burner-powered spidertrons return home at Restock fuel % (default 15; 0 off)
 - **Re-engage:** optional; after retreat + restock, return to the retreat origin and hunt again (default off)
 - **Linger:** after a fight clears, keep scanning locally briefly (default 15s) before returning home
 - **Restock:** waits on logistics/repairs with a hard timeout (never stuck forever); waits until ammo requests are filled when possible
@@ -107,7 +108,9 @@ All important options are **runtime-global** (Map settings → Mod settings):
 | Return home + post-combat linger | Clear an area before heading home (default linger 15s) |
 | Sticky home on first enable | Keep home across disable/enable until cleared (default off) |
 | Tactical retreat health % + shields | Bail out before dying |
-| Restock ammo % | Return home when ammo is low vs logistic request (default 20; 0 off) |
+| Restock ammo % | Return home when any weapon type is low vs its logistic request (default 20; 0 off) |
+| Restock fuel % | Burner spidertrons return home when fuel is low (default 15; 0 off) |
+| Minimum loadout | Minimum rounds per weapon type before heading out / staying out (default 0; off) |
 | Re-engage after retreat | Return to retreat coordinates after restock (default off) |
 | Combat range / style / acid avoid | Kiting behavior |
 | Restock / repair / max wait | Home logistics |

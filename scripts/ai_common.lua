@@ -161,7 +161,30 @@ local function check_tactical_retreat(ai)
   return nil
 end
 
---- Return home to restock when average ammo fill drops below the configured %.
+--- True when ammo (any weapon type) is below the restock % / minimum loadout.
+--- @param spidertron LuaEntity
+--- @param ai table
+--- @param cfg table
+--- @return boolean
+local function ammo_is_low(spidertron, ai, cfg)
+  local percent = cfg.restock_ammo_percent or 0
+  local min_loadout = cfg.min_loadout or 0
+  if percent <= 0 and min_loadout <= 0 then
+    return false
+  end
+  return logistics.ammo_below_threshold(spidertron, percent, ai, min_loadout)
+end
+
+--- True when a burner-powered spidertron is at or below the restock fuel %.
+--- @param spidertron LuaEntity
+--- @param ai table
+--- @param cfg table
+--- @return boolean
+local function fuel_is_low(spidertron, ai, cfg)
+  return logistics.fuel_below_threshold(spidertron, cfg.restock_fuel_percent or 0, ai)
+end
+
+--- Return home to restock when ammo (any weapon type) or fuel runs low.
 --- @param ai table
 --- @return string? next_state
 local function check_low_ammo(ai)
@@ -172,10 +195,6 @@ local function check_low_ammo(ai)
   if not cfg.restock_enabled then
     return nil
   end
-  local threshold = cfg.restock_ammo_percent or 0
-  if threshold <= 0 then
-    return nil
-  end
   local spidertron = ai.entity
   if not util.is_valid_spidertron(spidertron) then
     return nil
@@ -184,7 +203,18 @@ local function check_low_ammo(ai)
   if home and util.distance({ x = home.x, y = home.y }, spidertron.position) <= scanner.NEAR_HOME_THRESHOLD then
     return nil
   end
-  if not logistics.ammo_below_threshold(spidertron, threshold, ai) then
+  if not ammo_is_low(spidertron, ai, cfg) then
+    if fuel_is_low(spidertron, ai, cfg) then
+      release_claim(ai)
+      cancel_ai_pathing(ai)
+      ai.post_combat_since = nil
+      util.debug_log(
+        string.format("low fuel %.0f%%", logistics.fuel_fill_ratio(spidertron, ai) * 100),
+        spidertron
+      )
+      alerts.notify(spidertron, "low-fuel", ai)
+      return States.RETURNING
+    end
     return nil
   end
   local current, desired = logistics.ammo_counts(spidertron, ai)
@@ -220,7 +250,7 @@ end
 --- threshold, or still below the retreat health threshold. Without this a hunter with no
 --- resupply ping-pongs home <-> the field (even firing with zero ammo).
 --- @param ai table
---- @return "no-ammo"|"damaged"|nil
+--- @return "no-ammo"|"no-fuel"|"damaged"|nil
 local function resupply_blocker(ai)
   if is_scout(ai) then
     return nil
@@ -230,9 +260,11 @@ local function resupply_blocker(ai)
     return nil
   end
   local cfg = settings_mod.get()
-  local ammo_threshold = cfg.restock_ammo_percent or 0
-  if cfg.restock_enabled and ammo_threshold > 0 and logistics.ammo_below_threshold(spidertron, ammo_threshold, ai) then
+  if cfg.restock_enabled and ammo_is_low(spidertron, ai, cfg) then
     return "no-ammo"
+  end
+  if cfg.restock_enabled and fuel_is_low(spidertron, ai, cfg) then
+    return "no-fuel"
   end
   local retreat_threshold = cfg.retreat_health_percent or 0
   if retreat_threshold > 0 and util.defense_ratio(spidertron, cfg.retreat_include_shields) * 100 < retreat_threshold then
@@ -243,6 +275,8 @@ end
 
 C.is_scout = is_scout
 C.resupply_blocker = resupply_blocker
+--- Alert kind for a resupply_blocker() reason.
+C.BLOCKER_ALERT = { ["no-ammo"] = "out-of-ammo", ["no-fuel"] = "out-of-fuel", damaged = "needs-repair" }
 C.mark_manager_dirty = mark_manager_dirty
 C.abort_scout_if_armed = abort_scout_if_armed
 C.after_combat_clear = after_combat_clear

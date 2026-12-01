@@ -4,6 +4,19 @@ All notable changes to Spidertron Hunter are documented here.
 
 ## [Unreleased]
 
+## [0.2.16] - 2026-11-30
+
+### Added
+
+- "Restock fuel %" setting (default 15): burner-powered spidertrons return home when fuel runs low and wait for a refuel before going back out. Vanilla spidertrons run on the equipment grid and are unaffected.
+- "Minimum loadout" setting (default 0, off): each weapon type must hold at least this many rounds, or the hunter returns home and stays until resupplied.
+- Low-fuel and out-of-fuel alerts.
+- In-game resupply tests (low ammo, minimum loadout, vanilla spidertrons ignoring the fuel setting).
+
+### Changed
+
+- Ammo is now judged per weapon type (ammo category) instead of as one total: a hunter with full rockets but empty bullets now returns for a resupply.
+
 ## [0.2.15] - 2026-11-24
 
 ### Added

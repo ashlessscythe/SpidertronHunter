@@ -108,6 +108,8 @@ function M.enable(spidertron, player)
   ai.retreat_origin = nil
   ai.role = "hunter"
   ai.ammo_baseline = logistics.snapshot_ammo_baseline(spidertron)
+  ai.ammo_baseline_cats = logistics.snapshot_ammo_baseline_cats(spidertron)
+  ai.fuel_baseline = logistics.snapshot_fuel_baseline(spidertron)
   scout.clear_waypoints(ai)
   ai.focus_pos = nil
   ai.scout_goal = nil

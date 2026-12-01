@@ -8,7 +8,7 @@ Suggested order (2026-11-23):
 
 1. [x] **"Nearest" mode fallback**: when the nearest nest is too dangerous, fall back to the next safe target instead of idling.
 2. [x] **50+ hunter UPS stress test**: check the per-tick budgets hold before building squads.
-3. [ ] **Ammo and fuel logic**: low fuel return, per-weapon ammo, "minimum loadout" setting.
+3. [x] **Ammo and fuel logic**: low fuel return, per-weapon ammo, "minimum loadout" setting.
 4. [ ] **Mid-fight retreat** from a nest that turns out worse than judged.
 5. [ ] **Squads / formations**, then **guard zones**.
 6. [ ] **In-game stuck-recovery tests**, then restock / scout / migration / save-load tests.
@@ -22,7 +22,7 @@ Details for each item are in the sections below.
 - [ ] **Squads / formations**: squad leader, shared retreat, focus-fire. (`docs/notes.md` already keeps the FSM extensible for this.)
 - [x] **Threat awareness**: skip nests whose worm/spawner danger exceeds the hunter's health (see `scripts/threat.lua`). Follow-ups: weigh weapons and ammo type, retreat mid-fight from a nest that turns out worse than judged, and in "nearest" mode fall back to the next-nearest safe target instead of idling.
 - [x] **Laser-aware combat range**: the "Close in with lasers" setting (off by default) makes hunters with personal laser defense fight at 12 tiles. Follow-up: pick the range per weapon loadout.
-- [ ] **Ammo and fuel logic**: return home on low fuel or low ammo per weapon type; "minimum loadout" setting.
+- [x] **Ammo and fuel logic**: return home on low fuel or low ammo per weapon type; "minimum loadout" setting. Follow-up: low equipment-grid battery for vanilla spidertrons; per-weapon range.
 - [ ] **Support roles**: medic/repair follower; pollution-source clearing.
 - [ ] **Hunter patrol routes / guard zones**: radius-limited hunting instead of only a home point.
 - [x] **Alerts**: notify on retreat, stuck, or death (custom alerts + map ping). Possible follow-ups: per-player setting, alert on scout failure.

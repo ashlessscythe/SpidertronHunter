@@ -105,7 +105,7 @@ Hunters automatically:
 - Fight using configurable combat styles
 - Avoid acid puddles
 - Retreat when hull or shields fall below configurable thresholds
-- Return home when ammo drops to Restock ammo % of the logistic request (default 20)
+- Return home when any weapon type drops to Restock ammo % of its logistic request (default 20), or fuel (burner spidertrons) drops to Restock fuel %
 - Return home for repairs and logistics
 - Optionally return to the previous battle and continue hunting
 
