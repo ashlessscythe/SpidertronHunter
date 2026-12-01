@@ -19,6 +19,8 @@ https://raw.githubusercontent.com/ashlessscythe/SpidertronHunter/public/media/fl
 
 > **Give your Spidertrons a mission.**
 
+[![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20me-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/tonyagua)
+
 Put your idle Spidertrons to work. Hunters track down and destroy enemy bases, Scouts chart unexplored terrain, and both head home on their own to repair and restock—all driven by vanilla Spidertron autopilot.
 
 Designed to feel like a natural extension of vanilla gameplay, the focus is automation, not stronger Spidertrons.
@@ -251,6 +253,14 @@ When Hunter AI is enabled alongside Spidertron Patrols, patrol control is tempor
 Spidertron Hunter is developed using AI-assisted tooling.
 
 All architecture, implementation, testing, balancing, and release decisions are reviewed before publication.
+
+---
+
+# Support
+
+If you enjoy the mod, you can support its development on Ko-fi:
+
+https://ko-fi.com/tonyagua
 
 ---
 

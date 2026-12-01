@@ -4,6 +4,12 @@ All notable changes to Spidertron Hunter are documented here.
 
 ## [Unreleased]
 
+## [0.2.17] - 2026-11-30
+
+### Added
+
+- Ko-fi support link and badge in the README and Mod Portal description.
+
 ## [0.2.16] - 2026-11-30
 
 ### Added
