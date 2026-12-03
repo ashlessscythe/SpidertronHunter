@@ -8,6 +8,7 @@ local targeting = require("scripts.targeting")
 local logistics = require("scripts.logistics")
 local pathfinder = require("scripts.pathfinder")
 local scout = require("scripts.scout")
+local threat = require("scripts.threat")
 
 local C = {}
 
@@ -132,15 +133,19 @@ end
 local function check_tactical_retreat(ai)
   local cfg = settings_mod.get()
   local threshold = cfg.retreat_health_percent or 0
-  if threshold <= 0 then
-    return nil
-  end
   local spidertron = ai.entity
   if not util.is_valid_spidertron(spidertron) then
     return nil
   end
   local ratio = util.defense_ratio(spidertron, cfg.retreat_include_shields)
-  if ratio * 100 < threshold then
+  local too_hurt = threshold > 0 and ratio * 100 < threshold
+  -- Mid-fight: the nest turned out worse than judged (or we are weaker than when we started).
+  local worse_than_judged = false
+  if not too_hurt and ai.target_entity and ai.target_entity.valid then
+    local target_pos = ai.target_entity.position
+    worse_than_judged = threat.should_abort(ai, spidertron, target_pos)
+  end
+  if too_hurt or worse_than_judged then
     release_claim(ai)
     cancel_ai_pathing(ai)
     ai.post_combat_since = nil

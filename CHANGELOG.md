@@ -4,6 +4,12 @@ All notable changes to Spidertron Hunter are documented here.
 
 ## [Unreleased]
 
+## [0.2.18] - 2026-12-03
+
+### Added
+
+- Mid-fight retreat: an engaged hunter re-counts the worms and spawners around its target every ~1.5s and pulls back (remembering the nest as "avoid") when what remains is clearly beyond its current health. Uses the existing threat awareness setting; scouts are unaffected.
+
 ## [0.2.17] - 2026-11-30
 
 ### Added

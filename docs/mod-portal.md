@@ -33,7 +33,7 @@ Designed to feel like a natural extension of vanilla gameplay, the focus is auto
 - 🏠 Automatically returns home to repair and restock
 - 🔫 Returns home when ammo runs low (configurable %)
 - 🛡️ Tactical retreat with optional re-engage
-- 🧠 Threat awareness: hunters skip nests with more worms than they can survive
+- 🧠 Threat awareness: hunters skip nests with more worms than they can survive, and pull back mid-fight if a nest turns out worse than judged
 - 🔔 Alerts when a spidertron retreats, gets stuck or is destroyed (click the alert to jump to it)
 - 🧭 Scout mode explores and discovers enemy bases
 - 👥 Fleet Manager for controlling multiple Spidertrons
@@ -106,7 +106,7 @@ Hunters automatically:
 - Navigate around lakes using vanilla pathfinding
 - Fight using configurable combat styles
 - Avoid acid puddles
-- Retreat when hull or shields fall below configurable thresholds
+- Retreat when hull or shields fall below configurable thresholds, or when the nest being attacked proves too strong (threat awareness)
 - Return home when any weapon type drops to Restock ammo % of its logistic request (default 20), or fuel (burner spidertrons) drops to Restock fuel %
 - Return home for repairs and logistics
 - Optionally return to the previous battle and continue hunting

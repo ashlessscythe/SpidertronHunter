@@ -172,6 +172,30 @@ describe("hunter behaviour", function()
     end)
   end)
 
+  test("hunter retreats mid-fight when the nest turns out worse than judged", function()
+    zoom_to(60, 0, 0.3)
+    local spider = spawn_hunter(0, 0)
+    local spawner = spawn_enemy("biter-spawner", 70, 0) -- judged safe at the start
+    call("enable", spider)
+    local worms, seen = nil, {}
+    local reinforced_tick
+    async(60 * 60)
+    on_tick(function()
+      assert(spider.valid, "spider died instead of retreating")
+      local st = state_of(spider)
+      if st then seen[st] = true end
+      if not worms and distance(spider.position, spawner.position) < 40 then
+        worms = {} -- reveal what the nest was hiding: 5 x behemoth = 150 > capacity * margin
+        for i = 1, 5 do worms[i] = spawn_enemy("behemoth-worm-turret", 70 + (i - 3) * 6, -10) end
+        reinforced_tick = game.tick
+      end
+      if worms and (seen.returning or seen.restocking) then
+        assert(game.tick - reinforced_tick < 60 * 20, "retreat took too long")
+        done()
+      end
+    end)
+  end)
+
   test("nearest mode falls back to a safe nest past a dangerous nearer one", function()
     zoom_to(40, 60, 0.2)
     local spider = spawn_hunter(0, 0)

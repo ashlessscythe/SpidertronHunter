@@ -81,7 +81,7 @@ Patrol → Search → Move → Attack (kite) → linger / retreat / low ammo →
 - **Search:** bounded radius scans + shared enemy cache (not the whole map)
 - **Move:** vanilla autopilot, lake-aware via `request_path` when needed
 - **Attack:** preferred combat range; styles `hold` / `strafe` / `circle` / `flank`; acid puddle avoidance
-- **Retreat:** configurable hull/shield % threshold forces a return home
+- **Retreat:** configurable hull/shield % threshold forces a return home; with threat awareness on, a hunter also pulls back mid-fight when the nest it is attacking turns out too strong for its current health
 - **Low ammo:** when any weapon type's on-hand ammo drops to Restock ammo % of its logistic ammo request (default 20; 0 off), or below the Minimum loadout, return home while away from base (fallback: ammo count per weapon type at enable)
 - **Low fuel:** burner-powered spidertrons return home at Restock fuel % (default 15; 0 off)
 - **Re-engage:** optional; after retreat + restock, return to the retreat origin and hunt again (default off)

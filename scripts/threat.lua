@@ -128,6 +128,44 @@ local function remember(ai, pos, verdict, tick)
   end
 end
 
+--- Mid-fight re-check: how often a hunter that is engaged re-counts the defenses around it.
+M.RECHECK_TICKS = 90
+--- Retreat only when remaining danger exceeds capacity by this factor (avoids flapping at the edge).
+M.RETREAT_MARGIN = 1.25
+
+--- Re-assess the nest a hunter is fighting. If what is left is clearly worse than it can handle
+--- now (worse than judged, or health has dropped), remember the area as "avoid" and return true.
+--- Throttled per spider; never applies to scouts or when threat awareness is off.
+--- @param ai table
+--- @param spidertron LuaEntity
+--- @param pos MapPosition? centre of the fight (defaults to the spidertron)
+--- @return boolean abort
+function M.should_abort(ai, spidertron, pos)
+  local mode = settings_mod.get().threat_awareness
+  if not MODE_MULTIPLIER[mode] or ai.role == "scout" then
+    return false
+  end
+  local tick = game.tick
+  if tick < (ai.next_threat_check or 0) then
+    return false
+  end
+  ai.next_threat_check = tick + M.RECHECK_TICKS
+  pos = pos or spidertron.position
+  local found = spidertron.surface.find_entities_filtered({
+    position = pos,
+    radius = M.ASSESS_RADIUS,
+    force = "enemy",
+    type = { "turret", "unit-spawner" },
+  })
+  local danger = M.danger(found)
+  local capacity = M.capacity(spidertron, mode)
+  if capacity and danger > capacity * M.RETREAT_MARGIN then
+    remember(ai, pos, "avoid", tick)
+    return true
+  end
+  return false
+end
+
 --- Is it acceptable for this hunter to go after a target at `pos`?
 --- @param ai table
 --- @param spidertron LuaEntity

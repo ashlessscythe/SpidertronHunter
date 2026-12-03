@@ -9,7 +9,7 @@ Suggested order (2026-11-23):
 1. [x] **"Nearest" mode fallback**: when the nearest nest is too dangerous, fall back to the next safe target instead of idling.
 2. [x] **50+ hunter UPS stress test**: check the per-tick budgets hold before building squads.
 3. [x] **Ammo and fuel logic**: low fuel return, per-weapon ammo, "minimum loadout" setting.
-4. [ ] **Mid-fight retreat** from a nest that turns out worse than judged.
+4. [x] **Mid-fight retreat** from a nest that turns out worse than judged.
 5. [ ] **Squads / formations**, then **guard zones**.
 6. [ ] **In-game stuck-recovery tests**, then restock / scout / migration / save-load tests.
 7. [ ] **Multiplayer and Space Age** compatibility checks.

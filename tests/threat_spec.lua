@@ -189,3 +189,59 @@ harness.run("threat: an easily-handled nest scores well under a healthy hunter's
   harness.assert_eq(danger, 17)
   harness.assert_true(danger < threat.capacity({ health = 3000 }, "cautious"))
 end)
+
+harness.run("threat: mid-fight abort when the nest is worse than the hunter can handle", function()
+  setup("normal")
+  local ai = {}
+  local nest = worms("behemoth-worm-turret", 4) -- 120; capacity 100 * 1.25 margin = 125
+  local spider = make_spider(3000, nest)
+  harness.assert_false(threat.should_abort(ai, spider, { x = 0, y = 0 }))
+  game.tick = game.tick + threat.RECHECK_TICKS
+  local hurt = make_spider(2000, nest) -- capacity ~67 * 1.25 = 83 < 120
+  harness.assert_true(threat.should_abort(ai, hurt, { x = 0, y = 0 }))
+  -- the area is now remembered as avoid so the scanner will not send us straight back
+  harness.assert_eq(threat.remembered_verdict(ai, { x = 5, y = 5 }, game.tick), "avoid")
+end)
+
+harness.run("threat: mid-fight check is throttled, and ignores scouts and off mode", function()
+  setup("normal")
+  local ai = {}
+  local spider, queries = make_spider(500, worms("behemoth-worm-turret", 4))
+  harness.assert_true(threat.should_abort(ai, spider, { x = 0, y = 0 }))
+  harness.assert_false(threat.should_abort(ai, spider, { x = 0, y = 0 })) -- same tick: throttled
+  harness.assert_eq(queries.n, 1)
+  harness.assert_false(threat.should_abort({ role = "scout" }, spider, { x = 0, y = 0 }))
+  setup("off")
+  harness.assert_false(threat.should_abort({}, spider, { x = 0, y = 0 }))
+end)
+
+harness.run("threat: a winning fight does not abort as defenses fall", function()
+  setup("normal")
+  local ai = {}
+  local spider = make_spider(2800, worms("medium-worm-turret", 4)) -- 24
+  harness.assert_false(threat.should_abort(ai, spider, { x = 0, y = 0 }))
+end)
+
+harness.run("mid-fight retreat: engaged hunter bails from a nest that is worse than judged", function()
+  local States = require("scripts.states")
+  local common = require("scripts.ai_common")
+  setup("normal")
+  storage.spiders, storage.path_statuses, storage.path_queue, storage.target_claims = {}, {}, {}, {}
+  local nest = worms("behemoth-worm-turret", 5) -- 150 > 125
+  local spider = make_spider(3000, nest)
+  spider.type, spider.name, spider.unit_number = "spider-vehicle", "spidertron", 9
+  spider.max_health = 3000
+  spider.surface_index = 1
+  spider.position = { x = 0, y = 0 }
+  local ai = {
+    entity = spider, unit_number = 9, role = "hunter",
+    home = { surface_index = 1, x = 0, y = 0 },
+    target_entity = { valid = true, position = { x = 3, y = 3 } },
+  }
+  harness.assert_eq(common.check_tactical_retreat(ai), States.RETURNING)
+  harness.assert_true(ai.retreating)
+  harness.assert_true(ai.retreat_origin ~= nil)
+  -- an unengaged hunter (no target) is left to the scanner, not retreated mid-nothing
+  local idle = { entity = spider, unit_number = 9, role = "hunter", home = ai.home }
+  harness.assert_eq(common.check_tactical_retreat(idle), nil)
+end)
