@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
-# Usage: watch_factorio_tests.sh [--list] [--run <pattern>]... [--speed <n>] [factorio-test-cli args]
-#   --speed <n>  game speed multiplier (default 1 = realtime; e.g. 10), or set WATCH_SPEED=10
+# Usage: watch_factorio_tests.sh [--list] [--run <pattern>]... [--speed <n>] [--step] [factorio-test-cli args]
+#   --run <pattern>  only tests whose name matches (Lua pattern, repeatable)
+#   --speed <n>      game speed multiplier (default 1 = realtime; e.g. 10), or set WATCH_SPEED=10
+#   --step           pause between tests with the skip / run prompt (default: run straight through)
+# The run starts by itself a moment after the world loads (no mod-select / green button clicks).
 # Watch the "visual" in-game tests in a real Factorio window (step mode, normal speed).
 # Uses the local Steam install of Factorio (needs 2.1.24+).
 # The Steam launcher exits right away, so CLI options never reach the game; the config is
@@ -18,17 +21,32 @@ while [[ $# -gt 0 ]]; do
     --run|-r)
       [[ $# -ge 2 ]] || { echo "missing value for $1" >&2; exit 2; }
       FILTERS+=("$2"); shift 2 ;;
+    --step) WATCH_STEP=true; shift ;;
     --speed|-s)
       [[ $# -ge 2 ]] || { echo "missing value for $1" >&2; exit 2; }
       WATCH_SPEED="$2"; shift 2 ;;
     *) PASSTHRU+=("$1"); shift ;;
   esac
 done
-set -- ${PASSTHRU[@]+"${PASSTHRU[@]}"} ${FILTERS[@]+"${FILTERS[@]}"}
+set -- ${PASSTHRU[@]+"${PASSTHRU[@]}"}
 CFG=tests/factorio/watch_config.lua
 trap 'rm -f "$CFG"' EXIT
+# --run filters go through this config too: CLI args never reach the Steam-launched game.
+PATTERNS=""
+for f in ${FILTERS[@]+"${FILTERS[@]}"}; do
+  PATTERNS="${PATTERNS}[==[${f}]==], "
+done
+PATTERN_LINE=""
+[[ -n "$PATTERNS" ]] && PATTERN_LINE="test_pattern = { ${PATTERNS} },"
 cat > "$CFG" <<LUA
-return { step = true, game_speed = ${WATCH_SPEED:-1}, tag_whitelist = { "visual" }, default_timeout = 60 * 60 * 5 }
+return {
+  autorun = true, -- control.lua starts the run once the world has loaded
+  step = ${WATCH_STEP:-false},
+  game_speed = ${WATCH_SPEED:-1},
+  tag_whitelist = { "visual" },
+  default_timeout = 60 * 60 * 5,
+  ${PATTERN_LINE}
+}
 LUA
 # The CLI-generated config has no [sound] section; Factorio 2.1.25 on macOS then logs
 # "Value must be a dictionary in property tree at ROOT.sound" right after audio init and quits.

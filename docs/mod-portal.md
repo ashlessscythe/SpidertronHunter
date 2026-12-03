@@ -11,6 +11,7 @@ https://raw.githubusercontent.com/ashlessscythe/SpidertronHunter/public/media/ac
 https://raw.githubusercontent.com/ashlessscythe/SpidertronHunter/public/media/combat_style_gui.png
 https://raw.githubusercontent.com/ashlessscythe/SpidertronHunter/public/media/scout_paths.png
 https://raw.githubusercontent.com/ashlessscythe/SpidertronHunter/public/media/fleet_manager.png
+https://raw.githubusercontent.com/ashlessscythe/SpidertronHunter/public/media/restocking.png
 ```
 
 ---
@@ -67,6 +68,12 @@ Designed to feel like a natural extension of vanilla gameplay, the focus is auto
 ![Fleet Manager](https://raw.githubusercontent.com/ashlessscythe/SpidertronHunter/public/media/fleet_manager.png)
 
 *Manage every Spidertron on the current surface from one window — including Ctrl-click Scout enable and Hunter/Scout counts.*
+
+---
+
+![Hunters restocking](https://raw.githubusercontent.com/ashlessscythe/SpidertronHunter/public/media/restocking.png)
+
+*Hunters hunker down at home while they restock and repair — a glowing dome shows who is waiting for supplies.*
 
 ---
 

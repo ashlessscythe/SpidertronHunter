@@ -89,6 +89,13 @@ data:extend({
     order = "b-b",
   },
   {
+    type = "bool-setting",
+    name = "sh-restock-effects",
+    setting_type = "runtime-global",
+    default_value = true,
+    order = "b-b0",
+  },
+  {
     type = "int-setting",
     name = "sh-restock-ammo-percent",
     setting_type = "runtime-global",

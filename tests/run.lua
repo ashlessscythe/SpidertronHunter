@@ -1590,6 +1590,7 @@ require("tests.threat_spec")
 require("tests.scanner_spec")
 require("tests.resupply_spec")
 require("tests.combat_spec")
+require("tests.effects_spec")
 
 ---------------------------------------------------------------------------
 

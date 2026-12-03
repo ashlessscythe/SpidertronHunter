@@ -30,6 +30,7 @@ scripts/run_factorio_tests.sh --list                            # list test name
 scripts/run_factorio_tests.sh --run "keeps away"                # only matching tests, visual ones too (Lua patterns, repeatable)
 scripts/watch_factorio_tests.sh --run "falls back"              # watch just those in a real window
 scripts/watch_factorio_tests.sh                                 # watch visual scenarios in a real window (local Factorio 2.1.24+)
+scripts/watch_factorio_tests.sh --run "hunker" --speed 3        # starts by itself; add --step for the skip / run prompt between tests
 ```
 
 Tests live in `tests/factorio/` and are registered in the `require("__factorio-test__/init")` call at the bottom of `control.lua`.

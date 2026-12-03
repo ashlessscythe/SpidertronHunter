@@ -28,6 +28,10 @@ Autonomous Spidertron AI for **Factorio 2.1**.
 
 *Fleet manager — groups on the current surface with follow, remote, home, AI (Ctrl-click Scout), and role counts.*
 
+![Hunters hunkered down while restocking at home](media/restocking.png)
+
+*Hunker-down effect — a glowing dome contracts around each hunter while it waits at home for restock or repair.*
+
 ## Requirements
 
 - Factorio **2.1** only (development and releases target 2.1 going forward; 2.0 is not supported)
@@ -113,6 +117,7 @@ All important options are **runtime-global** (Map settings → Mod settings):
 | Restock ammo % | Return home when any weapon type is low vs its logistic request (default 20; 0 off) |
 | Restock fuel % | Burner spidertrons return home when fuel is low (default 15; 0 off) |
 | Minimum loadout | Minimum rounds per weapon type before heading out / staying out (default 0; off) |
+| Hunker-down effect | Cosmetic dome and glow while a hunter waits at home (default on) |
 | Re-engage after retreat | Return to retreat coordinates after restock (default off) |
 | Combat range / style / acid avoid | Kiting behavior |
 | Restock / repair / max wait | Home logistics |

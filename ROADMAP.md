@@ -19,6 +19,8 @@ Details for each item are in the sections below.
 
 ## Gameplay
 
+- [ ] **More animations**: per-state cosmetic effects (e.g. alert pulse on retreat, scanning sweep for scouts). The restock hunker-down dome (`scripts/effects.lua`) is the template; the engine does not let a mod change spidertron leg or body animation, so effects are render objects.
+
 - [ ] **Squads / formations**: squad leader, shared retreat, focus-fire. (`docs/notes.md` already keeps the FSM extensible for this.)
 - [x] **Threat awareness**: skip nests whose worm/spawner danger exceeds the hunter's health (see `scripts/threat.lua`). Follow-ups: weigh weapons and ammo type, retreat mid-fight from a nest that turns out worse than judged, and in "nearest" mode fall back to the next-nearest safe target instead of idling.
 - [x] **Laser-aware combat range**: the "Close in with lasers" setting (off by default) makes hunters with personal laser defense fight at 12 tiles. Follow-up: pick the range per weapon loadout.

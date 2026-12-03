@@ -4,6 +4,14 @@ All notable changes to Spidertron Hunter are documented here.
 
 ## [Unreleased]
 
+## [0.2.19] - 2026-12-03
+
+### Added
+
+- Hunker-down effect: while a hunter waits at home for restock or repair, a dome contracts around it and then slowly "breathes" with a soft glow. Purely cosmetic; toggle with the "Hunker-down effect while restocking" setting (on by default).
+- Pure-Lua tests for the hunker-down effect (crouch/breathing radius, cleanup on every state exit, setting off, multiple hunters).
+- Factorio 2.1.26 runtime and prototype API JSON under `docs/factorio-api/` for offline reference.
+
 ## [0.2.18] - 2026-12-03
 
 ### Added

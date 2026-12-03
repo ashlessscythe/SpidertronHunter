@@ -8,6 +8,7 @@ local targeting = require("scripts.targeting")
 local gui = require("scripts.gui")
 local manager_gui = require("scripts.manager_gui")
 local shortcut = require("scripts.shortcut")
+local effects = require("scripts.effects")
 
 require("scripts.remote-interface")
 
@@ -39,6 +40,7 @@ local function register_nth_tick(interval)
   script.on_nth_tick(1, function()
     pathfinder.on_tick_reset_budget()
     manager_gui.flush_dirty()
+    effects.on_tick()
   end)
 
   script.on_nth_tick(interval, function()
@@ -309,10 +311,29 @@ end
 
 -- In-game tests (only when the factorio-test mod is enabled; see scripts/run_factorio_tests.sh).
 if script.active_mods["factorio-test"] then
+  local test_files = {
+    "tests/factorio/smoke", "tests/factorio/resupply", "tests/factorio/hunker_down",
+    "tests/factorio/hunter_demo", "tests/factorio/hunter_behavior", "tests/factorio/lake_paths",
+    "tests/factorio/multi_nest", "tests/factorio/stress",
+  }
   -- tests/factorio/watch_config.lua is written (and removed again) by scripts/watch_factorio_tests.sh.
   local ok, watch_config = pcall(require, "tests/factorio/watch_config")
-  require("__factorio-test__/init")(
-    { "tests/factorio/smoke", "tests/factorio/resupply", "tests/factorio/hunter_demo", "tests/factorio/hunter_behavior", "tests/factorio/lake_paths", "tests/factorio/multi_nest", "tests/factorio/stress" },
-    ok and type(watch_config) == "table" and watch_config or {}
-  )
+  watch_config = ok and type(watch_config) == "table" and watch_config or {}
+  if watch_config.autorun then
+    -- Watch mode (Steam launcher drops the CLI's auto-start settings, and factorio-test's mod
+    -- setting can only be changed by factorio-test itself). So skip the mod-select dropdown and
+    -- the green button: register the tests exactly as factorio-test's init does, then start the
+    -- run once shortly after the world loads.
+    remote.add_interface("factorio-test-tests-available-for-" .. script.mod_name, {})
+    require("__factorio-test__._factorio-test")(test_files, watch_config)
+    script.on_nth_tick(91, function()
+      script.on_nth_tick(91, nil)
+      if not storage.__tests_autostarted and remote.interfaces["factorio-test"] then
+        storage.__tests_autostarted = true
+        remote.call("factorio-test", "runTests", script.mod_name)
+      end
+    end)
+  else
+    require("__factorio-test__/init")(test_files, watch_config)
+  end
 end

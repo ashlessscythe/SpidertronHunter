@@ -11,6 +11,7 @@ local combat = require("scripts.combat")
 local pathfinder = require("scripts.pathfinder")
 local scout = require("scripts.scout")
 local common = require("scripts.ai_common")
+local effects = require("scripts.effects")
 local is_scout = common.is_scout
 local mark_manager_dirty = common.mark_manager_dirty
 local abort_scout_if_armed = common.abort_scout_if_armed
@@ -367,7 +368,13 @@ States.register(States.RESTOCKING, {
     local spidertron = ai.entity
     if spidertron and spidertron.valid then
       movement.clear(spidertron)
+      if settings_mod.get().restock_effects then
+        effects.start_restock(ai)
+      end
     end
+  end,
+  exit = function(ai)
+    effects.stop_restock(ai)
   end,
   update = function(ai)
     if logistics.update_restock(ai) then

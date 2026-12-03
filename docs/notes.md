@@ -299,3 +299,16 @@ ping-pong home <-> field every restock timeout.
 per spider in `ai.threat_zones` (avoid 60 s, safe 10 s, max 16) so scans do not re-query the area.
 The scanner filters every candidate through `acceptable()`. Point values and the hp-per-point
 ratio (now 30 hp/point, calibrated from `tests/factorio/multi_nest.lua`) are tuning guesses, so adjust them in `threat.lua` if hunters are too brave or timid.
+
+## Cosmetic effects
+
+`scripts/effects.lua` draws render objects (ground dome, ring, light) around a hunter while it is in RESTOCKING, started in the state's `enter` and removed in `exit`. Radii are animated from the every-tick handler only while `storage.restock_fx` is non-empty; objects carry a `time_to_live` so a missed cleanup cannot leak. Checked against the Factorio 2.1.26 runtime API (`draw_circle`, `draw_light`, writable `LuaRenderObject.radius`, `draw_on_ground`).
+
+## Factorio API reference
+
+`docs/factorio-api/runtime-api.json` and `prototype-api.json` are the official machine-readable API docs (Factorio 2.1.26, API format 6), pulled from <https://lua-api.factorio.com/latest/>. Refresh them with:
+
+```bash
+curl -sL https://lua-api.factorio.com/latest/runtime-api.json -o docs/factorio-api/runtime-api.json
+curl -sL https://lua-api.factorio.com/latest/prototype-api.json -o docs/factorio-api/prototype-api.json
+```
