@@ -38,6 +38,7 @@ Designed to feel like a natural extension of vanilla gameplay, the focus is auto
 - 🔔 Alerts when a spidertron retreats, gets stuck or is destroyed (click the alert to jump to it)
 - 🧭 Scout mode explores and discovers enemy bases
 - 👥 Fleet Manager for controlling multiple Spidertrons
+- 🚧 Guard zones: draw an area and your hunters patrol and defend it
 - 🗺️ Built-in lake-aware **Ctrl+right-click** pathing (no other spider mods required)
 - 🕷️ Uses vanilla Spidertron autopilot
 - 🌐 Multiplayer compatible
@@ -170,7 +171,29 @@ Each group provides:
 - **Show Group** — Jump to the group using remote view
 - **Settings** — Open one Spidertron's settings
 - **AI Toggle** — Enable Off as Hunter, or disable if all are on. `Ctrl`-click enables Off members as Scout (armed spiders are refused)
+- **Guard Zone** — Draw areas for the group to patrol (`Ctrl`-click removes all of its zones)
 - **Pin** — Keep the window open while using remotes or Spidertron GUIs
+
+---
+
+# Guard Zones
+
+Give a group of hunters an area to defend.
+
+1. Enable Hunter AI on the group.
+2. Open the Fleet Manager and click the group's **Guard Zone** button.
+3. Drag a rectangle on the map. Drag again to add more zones; right-drag removes one.
+
+How they cover it:
+
+- Patrol points are placed automatically from the zone size and the number of hunters, and kept off water
+- Large zones are split into sectors; with many hunters, each holds its own point
+- Several zones are shared out by size, and with fewer hunters than zones each covers more than one
+- Hunters pause at each point (3 seconds by default)
+- They only attack enemies inside their zones; a target you pick with the remote is still followed
+- They go home to restock or repair, then come back. Their sector is unguarded while they are away
+
+Point spacing and pause length are in the mod's map settings.
 
 ---
 
@@ -237,6 +260,7 @@ When Hunter AI is enabled alongside Spidertron Patrols, patrol control is tempor
 - Autonomous Hunter AI
 - Autonomous Scout AI
 - Fleet Manager
+- Guard zones with automatic patrol points
 - Built-in lake-aware Ctrl+right-click pathing (AI on or off)
 - Vertical spidertron settings panel (Mode, Style, Home)
 - Shared enemy discovery cache

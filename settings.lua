@@ -1,5 +1,23 @@
 data:extend({
   {
+    type = "int-setting",
+    name = "sh-zone-point-spacing",
+    setting_type = "runtime-global",
+    default_value = 64,
+    minimum_value = 16,
+    maximum_value = 256,
+    order = "g-a",
+  },
+  {
+    type = "int-setting",
+    name = "sh-zone-pause-ticks",
+    setting_type = "runtime-global",
+    default_value = 180,
+    minimum_value = 0,
+    maximum_value = 36000,
+    order = "g-b",
+  },
+  {
     type = "double-setting",
     name = "sh-search-radius",
     setting_type = "runtime-global",

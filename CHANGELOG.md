@@ -4,6 +4,18 @@ All notable changes to Spidertron Hunter are documented here.
 
 ## [Unreleased]
 
+## [0.2.20] - 2026-12-07
+
+### Added
+
+- Guard zones: draw rectangles for a fleet group from the fleet manager. Patrol points are placed from the zone size and the number of hunters and split between them; hunters only attack enemies inside their zones and resume patrolling afterwards. A group can have several zones.
+- "Guard zone patrol point spacing" setting (default 64 tiles).
+- "Guard zone pause at each point" setting (default 180 ticks = 3 seconds).
+
+### Developer
+
+- Unit and in-game tests for guard zones; the in-game scenarios are tagged "visual", so the watch script shows them.
+
 ## [0.2.19] - 2026-12-03
 
 ### Added

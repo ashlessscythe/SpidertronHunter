@@ -12,6 +12,7 @@ local pathfinder = require("scripts.pathfinder")
 local scout = require("scripts.scout")
 local common = require("scripts.ai_common")
 local effects = require("scripts.effects")
+local zones = require("scripts.zones")
 local is_scout = common.is_scout
 local mark_manager_dirty = common.mark_manager_dirty
 local abort_scout_if_armed = common.abort_scout_if_armed
@@ -95,6 +96,10 @@ States.register(States.SEARCH, {
       ai.post_combat_since = nil
       return States.MOVING
     end
+    if zones.is_guarding(ai) then
+      ai.post_combat_since = nil
+      return States.ZONE_PATROL
+    end
     -- Still lingering after combat with nothing found — maybe time to go home.
     if ai.post_combat_since and settings_mod.get().return_home_after_combat then
       local linger = settings_mod.get().post_combat_linger_ticks or 0
@@ -104,6 +109,39 @@ States.register(States.SEARCH, {
       end
     end
     return States.PATROL
+  end,
+})
+
+States.register(States.ZONE_PATROL, {
+  enter = function(ai)
+    release_claim(ai)
+    if util.is_valid_spidertron(ai.entity) then
+      zones.start(ai, ai.entity)
+    end
+  end,
+  update = function(ai)
+    local spidertron = ai.entity
+    if not util.is_valid_spidertron(spidertron) then
+      return
+    end
+    local retreat = check_tactical_retreat(ai)
+    if retreat then
+      return retreat
+    end
+    local low_ammo = check_low_ammo(ai)
+    if low_ammo then
+      return low_ammo
+    end
+    if not zones.is_guarding(ai) then
+      cancel_ai_pathing(ai)
+      movement.clear(spidertron)
+      return States.PATROL
+    end
+    local enemy = scanner.scan_for_enemy(ai)
+    if enemy and claim_target(ai, enemy) then
+      return States.MOVING
+    end
+    zones.step(ai, spidertron)
   end,
 })
 

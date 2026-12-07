@@ -9,6 +9,7 @@ local logistics = require("scripts.logistics")
 local pathfinder = require("scripts.pathfinder")
 local scout = require("scripts.scout")
 local threat = require("scripts.threat")
+local zones = require("scripts.zones")
 
 local C = {}
 
@@ -56,7 +57,8 @@ end
 --- @return string next_state
 local function after_combat_clear(ai)
   local cfg = settings_mod.get()
-  if not cfg.return_home_after_combat then
+  -- Guarding hunters stay on their route instead of going home.
+  if not cfg.return_home_after_combat or zones.is_guarding(ai) then
     ai.post_combat_since = nil
     return States.PATROL
   end
@@ -79,6 +81,7 @@ local function release_claim(ai)
   end
   ai.target_entity = nil
   ai.target_pos = nil
+  ai.player_target = nil
 end
 
 --- Soft claim: always succeeds so multiple spiders can share a target.
@@ -105,6 +108,10 @@ local function beyond_pursuit(ai, position)
   local spidertron = ai.entity
   if not spidertron or not spidertron.valid then
     return true
+  end
+  if zones.is_guarding(ai) then
+    -- Only a target the player picked may be chased outside the zone.
+    return not ai.player_target and not zones.contains(ai, position)
   end
   local home = { x = ai.home.x, y = ai.home.y }
   -- Once already out in the field, do not abort a fight for home-distance.

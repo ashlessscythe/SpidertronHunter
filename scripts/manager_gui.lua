@@ -1,6 +1,7 @@
 --- Fleet manager: portrait group cards on the current surface.
 local ai = require("scripts.ai")
 local util = require("scripts.util")
+local zones = require("scripts.zones")
 
 local M = {}
 
@@ -13,17 +14,12 @@ local BTN_HOME = "sh-mgr-home"
 local BTN_VIEW = "sh-mgr-view"
 local BTN_SETTINGS = "sh-mgr-settings"
 local BTN_AI = "sh-mgr-ai"
+local BTN_ZONE = "sh-mgr-zone"
+local ZONE_TOOL = "sh-guard-zone-tool"
 
 local SMALL_BTN = 28
 
---- @param spidertron LuaEntity
---- @return string
-local function group_display_name(spidertron)
-  if spidertron.entity_label and spidertron.entity_label ~= "" then
-    return spidertron.entity_label
-  end
-  return spidertron.name
-end
+local group_display_name = zones.group_name
 
 --- @param player LuaPlayer
 --- @return table<string, LuaEntity[]>
@@ -334,6 +330,16 @@ local function add_group_card(list, player, group_name, members)
   add_action_button(actions, BTN_VIEW, { "sh.manager-view-tooltip" }, "utility/search_icon", group_name)
   add_action_button(actions, BTN_SETTINGS, { "sh.manager-settings-tooltip" }, "utility/equipment_grid", group_name)
 
+  local zone_count = #zones.for_group(player.force.index, player.surface.index, group_name)
+  add_action_button(
+    actions,
+    BTN_ZONE,
+    { "sh.manager-zone-tooltip", zone_count },
+    "item/" .. ZONE_TOOL,
+    group_name,
+    { toggled = zone_count > 0 }
+  )
+
   local any_eligible, all_on = group_ai_status(members)
   if any_eligible then
     add_action_button(
@@ -535,6 +541,7 @@ function M.on_gui_click(event)
     and action ~= BTN_VIEW
     and action ~= BTN_SETTINGS
     and action ~= BTN_AI
+    and action ~= BTN_ZONE
   then
     return
   end
@@ -545,6 +552,22 @@ function M.on_gui_click(event)
   end
   local members = group_members(player, group_name)
   if not members or #members == 0 then
+    return
+  end
+
+  if action == BTN_ZONE then
+    -- Click = draw zones; Ctrl-click = remove all of this group's zones on this surface.
+    if event.control then
+      zones.remove(player.force.index, player.surface.index, group_name)
+      M.open(player, true)
+      return
+    end
+    if not player.clear_cursor() or not player.cursor_stack then
+      return
+    end
+    player.cursor_stack.set_stack({ name = ZONE_TOOL })
+    storage.zone_tool_group = storage.zone_tool_group or {}
+    storage.zone_tool_group[player.index] = group_name
     return
   end
 
@@ -619,6 +642,49 @@ function M.on_gui_click(event)
     end
     M.open(player, true)
   end
+end
+
+--- Guard zone tool: drag adds a zone, right-drag removes the zones it touches.
+--- @param event EventData.on_player_selected_area|EventData.on_player_reverse_selected_area
+--- @param removing boolean
+function M.on_zone_selected(event, removing)
+  if event.item ~= ZONE_TOOL then
+    return
+  end
+  local player = game.get_player(event.player_index)
+  local group = player and storage.zone_tool_group and storage.zone_tool_group[player.index]
+  if not group then
+    return
+  end
+  local force_index, surface_index = player.force.index, event.surface.index
+  if removing then
+    if zones.remove(force_index, surface_index, group, event.area) > 0 then
+      util.flying_text(player, { "sh.zone-removed", group })
+    end
+  elseif zones.add(force_index, surface_index, group, event.area) then
+    util.flying_text(player, { "sh.zone-added", group })
+  end
+  M.mark_dirty()
+end
+
+--- Keep zones with a group whose last member was renamed.
+--- @param entity LuaEntity
+--- @param old_name string?
+function M.on_spidertron_renamed(entity, old_name)
+  local old_group = (old_name and old_name ~= "") and old_name or entity.name
+  local new_group = zones.group_name(entity)
+  local force_index, surface_index = entity.force.index, entity.surface_index
+  local others = entity.surface.find_entities_filtered({ type = "spider-vehicle", force = entity.force })
+  for i = 1, #others do
+    if zones.group_name(others[i]) == old_group then
+      zones.mark_dirty()
+      return
+    end
+  end
+  if #zones.for_group(force_index, surface_index, new_group) == 0 then
+    zones.rename_group(force_index, surface_index, old_group, new_group)
+  end
+  zones.mark_dirty()
 end
 
 --- @param event EventData.on_gui_closed

@@ -70,9 +70,20 @@ Each group card:
 | Show group | Remote-view camera to the group |
 | Settings | Opens one spidertron's GUI (Mode / Style / home) |
 | AI toggle | Enable Off as Hunter if any are off; disable if all are on (does not convert active Scouts). **Ctrl-click** = enable Off members as Scout (armed spiders refused) |
+| Guard zone | Draw patrol areas for the group; **Ctrl-click** = remove all its zones (see [Guard zones](#guard-zones)) |
 | Pin (titlebar) | Keep the window open while using remotes or spider GUIs |
 
 Follow and go-home do **not** turn AI off — use the AI toggle (or Mode → Off) for that.
+
+### Guard zones
+
+Enable Hunter AI on the group, click the guard zone button on its fleet manager card, then drag a rectangle on the map (right-drag removes zones, Ctrl-click the button removes all of the group's zones). A group can have several zones.
+
+- Patrol points are generated from the zone size and the number of active hunters. Large zones are split into sectors; with many hunters each holds its own point.
+- Hunters pause at each patrol point (3 seconds by default, configurable).
+- Hunters are shared between zones by size. With fewer hunters than zones, each covers several.
+- Guarding hunters only attack enemies inside their zones (they may stand outside to shoot). A target you pick with the remote is still followed.
+- They still go home to restock or repair, then return to the zone.
 
 ## Behavior
 
@@ -119,6 +130,8 @@ All important options are **runtime-global** (Map settings → Mod settings):
 | Minimum loadout | Minimum rounds per weapon type before heading out / staying out (default 0; off) |
 | Hunker-down effect | Cosmetic dome and glow while a hunter waits at home (default on) |
 | Re-engage after retreat | Return to retreat coordinates after restock (default off) |
+| Guard zone point spacing | Distance between patrol points (default 64 tiles) |
+| Guard zone pause | Time a hunter stands at each patrol point (default 180 ticks = 3s; 0 off) |
 | Combat range / style / acid avoid | Kiting behavior |
 | Restock / repair / max wait | Home logistics |
 | Scout algorithm / max distance / max time | Explore pattern and run caps |

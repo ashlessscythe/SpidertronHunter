@@ -10,7 +10,7 @@ Suggested order (2026-11-23):
 2. [x] **50+ hunter UPS stress test**: check the per-tick budgets hold before building squads.
 3. [x] **Ammo and fuel logic**: low fuel return, per-weapon ammo, "minimum loadout" setting.
 4. [x] **Mid-fight retreat** from a nest that turns out worse than judged.
-5. [ ] **Squads / formations**, then **guard zones**.
+5. [ ] **Guard zones** (done: zones with automatic patrol points; still to do: cover for hunters away restocking), then **squads / formations**.
 6. [ ] **In-game stuck-recovery tests**, then restock / scout / migration / save-load tests.
 7. [ ] **Multiplayer and Space Age** compatibility checks.
 8. [ ] README troubleshooting section and locale key check.
@@ -26,7 +26,7 @@ Details for each item are in the sections below.
 - [x] **Laser-aware combat range**: the "Close in with lasers" setting (off by default) makes hunters with personal laser defense fight at 12 tiles. Follow-up: pick the range per weapon loadout.
 - [x] **Ammo and fuel logic**: return home on low fuel or low ammo per weapon type; "minimum loadout" setting. Follow-up: low equipment-grid battery for vanilla spidertrons; per-weapon range.
 - [ ] **Support roles**: medic/repair follower; pollution-source clearing.
-- [ ] **Hunter patrol routes / guard zones**: radius-limited hunting instead of only a home point.
+- [x] **Hunter patrol routes / guard zones**: rectangular zones per fleet group with generated patrol points (`scripts/zones.lua`). Follow-ups: re-split sectors while a hunter is away restocking, hand-edited points.
 - [x] **Alerts**: notify on retreat, stuck, or death (custom alerts + map ping). Possible follow-ups: per-player setting, alert on scout failure.
 
 ## Quality and performance
@@ -39,7 +39,7 @@ Details for each item are in the sections below.
 ## Testing
 
 - [ ] Restocking, Patrols/Enhancements integration, Scout algorithms (lawnmower, spiral), migrations, save/load persistence.
-- [ ] Stress test with 50+ hunters, recording UPS.
+- [x] Stress test with 50+ hunters, recording UPS.
 
 ## Housekeeping
 

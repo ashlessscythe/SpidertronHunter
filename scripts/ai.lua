@@ -12,6 +12,7 @@ local shortcut = require("scripts.shortcut")
 local pathfinder = require("scripts.pathfinder")
 local patrols = require("scripts.patrols")
 local scout = require("scripts.scout")
+local zones = require("scripts.zones")
 
 local common = require("scripts.ai_common")
 require("scripts.ai_states")
@@ -127,6 +128,7 @@ function M.enable(spidertron, player)
   end
 
   States.transition(ai, States.PATROL)
+  zones.mark_dirty()
 
   script.raise_event("on_spidertron_hunter_enabled", {
     spidertron = spidertron,
@@ -208,6 +210,7 @@ function M.enable_scout(spidertron, player)
   end
 
   States.transition(ai, States.SCOUT_EXPLORE)
+  zones.mark_dirty()
 
   script.raise_event("on_spidertron_scout_enabled", {
     spidertron = spidertron,
@@ -372,6 +375,7 @@ function M.disable(spidertron, player)
   ai.patrols_was_auto = nil
   ai.role = "hunter"
   States.transition(ai, States.IDLE)
+  zones.mark_dirty()
 
   if was_scout then
     script.raise_event("on_spidertron_scout_disabled", {
@@ -497,7 +501,7 @@ function M.on_spider_command_completed(spidertron)
   end
   if ai.state == States.MOVING then
     States.update(ai)
-  elseif ai.state == States.RETURNING or ai.state == States.REENGAGING then
+  elseif ai.state == States.RETURNING or ai.state == States.REENGAGING or ai.state == States.ZONE_PATROL then
     States.update(ai)
   elseif ai.state == States.WAITING and ai.wait_reason == "player-remote" then
     -- Waypoint finished; if queue empty, resume hunt / scout.
@@ -598,6 +602,7 @@ function M.on_alt_remote(spidertron, position, player)
 
   if enemy then
     claim_target(ai, enemy)
+    ai.player_target = true
     ai.keep_player_destination = nil
     ai.player_goal = nil
     ai.wait_reason = nil
@@ -676,6 +681,7 @@ function M.on_player_remote(spidertron, position, player)
   if enemy then
     -- All selected hunters adopt this enemy; keep the player's autopilot path.
     claim_target(ai, enemy)
+    ai.player_target = true
     ai.keep_player_destination = true
     ai.player_goal = nil
     ai.wait_reason = nil

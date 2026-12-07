@@ -38,6 +38,8 @@ local DEFAULTS = {
   scout_standoff_distance = 48,
   scout_chart_radius = 64,
   scout_auto_resume = true,
+  zone_point_spacing = 64,
+  zone_pause_ticks = 180,
 }
 
 --- @return table
@@ -80,6 +82,8 @@ function M.refresh()
     scout_standoff_distance = g["sh-scout-standoff-distance"].value,
     scout_chart_radius = g["sh-scout-chart-radius"].value,
     scout_auto_resume = g["sh-scout-auto-resume"].value,
+    zone_point_spacing = g["sh-zone-point-spacing"].value,
+    zone_pause_ticks = g["sh-zone-pause-ticks"].value,
   }
   storage.settings_cache = cache
   return cache

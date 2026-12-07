@@ -13,6 +13,7 @@ States.RESTOCKING = "restocking"
 States.REENGAGING = "reengaging"
 States.WAITING = "waiting"
 States.SCOUT_EXPLORE = "scout-explore"
+States.ZONE_PATROL = "zone-patrol"
 
 -- Skip patrol↔search chatter; only surface meaningful phase changes.
 local DEBUG_FLYING = {

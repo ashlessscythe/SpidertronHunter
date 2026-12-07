@@ -1,5 +1,6 @@
 require("prototypes.custom-input")
 require("prototypes.scout-remote")
+require("prototypes.guard-zone-tool")
 
 data:extend({
   {

@@ -9,6 +9,7 @@ local gui = require("scripts.gui")
 local manager_gui = require("scripts.manager_gui")
 local shortcut = require("scripts.shortcut")
 local effects = require("scripts.effects")
+local zones = require("scripts.zones")
 
 require("scripts.remote-interface")
 
@@ -41,6 +42,7 @@ local function register_nth_tick(interval)
     pathfinder.on_tick_reset_budget()
     manager_gui.flush_dirty()
     effects.on_tick()
+    zones.on_tick()
   end)
 
   script.on_nth_tick(interval, function()
@@ -80,6 +82,9 @@ script.on_event(defines.events.on_runtime_mod_setting_changed, function(event)
   end
   local old_interval = storage.settings_cache and storage.settings_cache.scan_interval
   settings_mod.refresh()
+  if event.setting == "sh-zone-point-spacing" then
+    zones.mark_dirty()
+  end
   local new_interval = settings_mod.get().scan_interval
   if old_interval ~= new_interval then
     register_nth_tick(new_interval)
@@ -235,6 +240,13 @@ script.on_event(defines.events.on_gui_click, function(event)
   end
 end)
 
+script.on_event(defines.events.on_player_selected_area, function(event)
+  manager_gui.on_zone_selected(event, false)
+end)
+script.on_event(defines.events.on_player_reverse_selected_area, function(event)
+  manager_gui.on_zone_selected(event, true)
+end)
+
 script.on_event(defines.events.on_gui_selection_state_changed, gui.on_gui_selection_state_changed)
 
 --- Register an event only when the id exists (2.0 / 2.1 single-codebase).
@@ -272,6 +284,7 @@ end
 local function on_entity_renamed(event)
   local entity = event.entity
   if entity and entity.valid and entity.type == "spider-vehicle" then
+    manager_gui.on_spidertron_renamed(entity, event.old_name)
     manager_gui.mark_dirty()
   end
 end
@@ -314,7 +327,7 @@ if script.active_mods["factorio-test"] then
   local test_files = {
     "tests/factorio/smoke", "tests/factorio/resupply", "tests/factorio/hunker_down",
     "tests/factorio/hunter_demo", "tests/factorio/hunter_behavior", "tests/factorio/lake_paths",
-    "tests/factorio/multi_nest", "tests/factorio/stress",
+    "tests/factorio/multi_nest", "tests/factorio/guard_zones", "tests/factorio/stress",
   }
   -- tests/factorio/watch_config.lua is written (and removed again) by scripts/watch_factorio_tests.sh.
   local ok, watch_config = pcall(require, "tests/factorio/watch_config")

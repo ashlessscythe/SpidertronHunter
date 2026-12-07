@@ -13,6 +13,7 @@ local VALID_STATES = {
   reengaging = true,
   waiting = true,
   ["scout-explore"] = true,
+  ["zone-patrol"] = true,
 }
 
 local VALID_COMBAT_STYLES = {
@@ -37,6 +38,9 @@ function M.ensure_storage()
   storage.path_statuses = storage.path_statuses or {}
   storage.path_queue = storage.path_queue or {}
   storage.path_only = storage.path_only or {}
+  storage.zones = storage.zones or {}
+  storage.next_zone_id = storage.next_zone_id or 1
+  storage.zone_tool_group = storage.zone_tool_group or {}
   storage.scan_cursor = storage.scan_cursor or nil
   storage.think_cursor = storage.think_cursor or nil
   storage.settings_cache = storage.settings_cache or {}
@@ -126,6 +130,7 @@ function M.migrate_ai_records()
   storage.path_statuses = {}
   storage.path_queue = {}
   storage.path_requests_this_tick = 0
+  storage.zones_dirty = true
 end
 
 M.VALID_STATES = VALID_STATES

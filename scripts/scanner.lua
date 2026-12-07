@@ -3,6 +3,7 @@ local util = require("scripts.util")
 local settings_mod = require("scripts.settings")
 local targeting = require("scripts.targeting")
 local threat = require("scripts.threat")
+local zones = require("scripts.zones")
 
 local M = {}
 
@@ -79,6 +80,45 @@ function M.find_fallback_target(spidertron, spider_pos, radius, acceptable, max_
   return nil
 end
 
+local ALL_TYPES = { "unit-spawner", "turret", "unit", "spider-unit" }
+
+--- Nearest acceptable enemy inside the hunter's guard zones, preferred types first.
+local function scan_zones(ai, spidertron, mode)
+  local passes = { ALL_TYPES }
+  if PRIORITY_TYPES[mode] then
+    passes = { PRIORITY_TYPES[mode], ALL_TYPES }
+  end
+  local spider_pos = spidertron.position
+  for _, types in ipairs(passes) do
+    local candidates = {}
+    for _, box in ipairs(zones.boxes(ai)) do
+      local found = spidertron.surface.find_entities_filtered({
+        area = { { box.x1, box.y1 }, { box.x2, box.y2 } },
+        type = types,
+        force = "enemy",
+        limit = 200,
+      })
+      for _, e in ipairs(found) do
+        -- The area query also returns entities that merely overlap the edge.
+        if e.valid and zones.contains(ai, e.position) then
+          candidates[#candidates + 1] = { entity = e, dsq = util.distance_squared(spider_pos, e.position) }
+        end
+      end
+    end
+    table.sort(candidates, function(a, b)
+      return a.dsq < b.dsq
+    end)
+    for i = 1, math.min(#candidates, M.FALLBACK_MAX_JUDGED) do
+      local e = candidates[i].entity
+      if threat.judge(ai, spidertron, e.position) then
+        targeting.remember(e)
+        return e
+      end
+    end
+  end
+  return nil
+end
+
 --- @param ai table
 --- @return LuaEntity?
 function M.scan_for_enemy(ai)
@@ -88,6 +128,9 @@ function M.scan_for_enemy(ai)
   end
 
   local cfg = settings_mod.get()
+  if zones.is_guarding(ai) then
+    return scan_zones(ai, spidertron, cfg.enemy_prioritization)
+  end
   local radius = cfg.search_radius
   local home = { x = ai.home.x, y = ai.home.y }
   local max_pursuit = cfg.max_pursuit_distance
@@ -228,7 +271,7 @@ function M.find_nearby_combat(ai, center, radius)
     max_distance = radius,
     force = spidertron.force,
   })
-  if nearest and nearest.valid then
+  if nearest and nearest.valid and (not zones.is_guarding(ai) or zones.contains(ai, nearest.position)) then
     targeting.remember(nearest)
     return nearest
   end

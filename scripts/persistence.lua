@@ -66,6 +66,7 @@ function M.release_ai_resources(unit_number, ai)
     storage.path_only[unit_number] = nil
   end
   pathfinder.clear_queue_for(unit_number)
+  storage.zones_dirty = true
 end
 
 --- @param unit_number integer
@@ -104,6 +105,7 @@ function M.remap_spidertron(old_unit_number, new_spidertron)
   ai.entity = new_spidertron
   ai.unit_number = new_spidertron.unit_number
   storage.spiders[new_spidertron.unit_number] = ai
+  storage.zones_dirty = true
   if ai.claim_id then
     storage.target_claims[ai.claim_id] = new_spidertron.unit_number
   end
