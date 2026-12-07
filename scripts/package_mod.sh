@@ -23,6 +23,9 @@ should_exclude() {
   case "${rel}" in
     .git|.git/*|.github|.github/*|docker|docker/*|factorio-test.json|tests|tests/*|docs|docs/*|dist|dist/*|media|media/*) return 0 ;;
     .gitattributes|.gitignore|CONTRIBUTING.md|CHANGELOG.md) return 0 ;;
+    # Local test data (holds player-data.json), OS and compiler leftovers
+    factorio-test-data-dir/*|factorio-test-results.json|player-data.json|*/player-data.json) return 0 ;;
+    .DS_Store|*/.DS_Store|luac.out|*/luac.out) return 0 ;;
     # Maintainer scripts / binaries — Mod Portal rejects executables; not needed in-game
     *.sh|*.ps1|*.py|scripts/package_mod.sh|scripts/generate_changelog.py) return 0 ;;
     graphics/shortcut/hunter-source.png) return 0 ;;

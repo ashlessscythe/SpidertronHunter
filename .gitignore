@@ -4,3 +4,5 @@ changelog.txt
 factorio-test-data-dir/
 factorio-test-results.json
 tests/factorio/watch_config.lua
+.DS_Store
+luac.out
