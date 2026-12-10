@@ -11,6 +11,7 @@ All notable changes to Spidertron Hunter are documented here.
 ### Developer
 
 - Unit tests for the restock re-split and a visual in-game scenario for it.
+- Visual in-game scenarios for stuck recovery (`tests/factorio/stuck_recovery.lua`): a frozen hunter is re-pathed and finishes its job once released, repeated re-paths raise the stuck alert, and a normally walking hunter is never re-pathed.
 
 ## [0.2.20] - 2026-12-07
 

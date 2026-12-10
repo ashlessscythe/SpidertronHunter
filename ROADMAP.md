@@ -32,7 +32,7 @@ Details for each item are in the sections below.
 ## Quality and performance
 
 - [x] **Split `scripts/ai.lua`** into orchestration, state handlers and shared helpers.
-- [ ] **Pathfinding robustness** (queue starvation fixed; unit, lake and U-shaped bay scenario tests added; still to do): in-game stuck-recovery scenarios.
+- [ ] **Pathfinding robustness** (queue starvation fixed; unit, lake, U-shaped bay and frozen-hunter stuck-recovery scenario tests added; still to do): stuck recovery for zone patrol and returning home.
 - [ ] **Multiplayer** (per-player fleet manager window position fixed; still to do): test multiple forces/surfaces and `gui.lua` state.
 - [ ] **Compatibility**: Space Age planets and platforms (gravity, enemies on Gleba/Fulgora); extend the denylist for other spidertron mods.
 

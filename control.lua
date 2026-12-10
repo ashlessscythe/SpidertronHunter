@@ -327,7 +327,7 @@ if script.active_mods["factorio-test"] then
   local test_files = {
     "tests/factorio/smoke", "tests/factorio/resupply", "tests/factorio/hunker_down",
     "tests/factorio/hunter_demo", "tests/factorio/hunter_behavior", "tests/factorio/lake_paths",
-    "tests/factorio/multi_nest", "tests/factorio/guard_zones", "tests/factorio/stress",
+    "tests/factorio/multi_nest", "tests/factorio/guard_zones", "tests/factorio/stuck_recovery", "tests/factorio/stress",
   }
   -- tests/factorio/watch_config.lua is written (and removed again) by scripts/watch_factorio_tests.sh.
   local ok, watch_config = pcall(require, "tests/factorio/watch_config")
