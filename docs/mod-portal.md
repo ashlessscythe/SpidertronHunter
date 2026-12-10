@@ -191,7 +191,7 @@ How they cover it:
 - Several zones are shared out by size, and with fewer hunters than zones each covers more than one
 - Hunters pause at each point (3 seconds by default)
 - They only attack enemies inside their zones; a target you pick with the remote is still followed
-- They go home to restock or repair, then come back. Their sector is unguarded while they are away
+- They go home to restock or repair, then come back. While one is away, the others in its group take over its sector, and the sectors are split again when it returns
 
 Point spacing and pause length are in the mod's map settings.
 

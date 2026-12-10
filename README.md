@@ -83,7 +83,7 @@ Enable Hunter AI on the group, click the guard zone button on its fleet manager 
 - Hunters pause at each patrol point (3 seconds by default, configurable).
 - Hunters are shared between zones by size. With fewer hunters than zones, each covers several.
 - Guarding hunters only attack enemies inside their zones (they may stand outside to shoot). A target you pick with the remote is still followed.
-- They still go home to restock or repair, then return to the zone.
+- They still go home to restock or repair, then return to the zone. While one is away, the others in its group take over its sector, and the sectors are split again when it is back.
 
 ## Behavior
 

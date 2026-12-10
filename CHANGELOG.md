@@ -4,8 +4,11 @@ All notable changes to Spidertron Hunter are documented here.
 
 ## [Unreleased]
 
+## [0.2.21] - 2026-12-09
+
 ### Changed
 
+- Ko-fi link reworded from "Support me" to "Fuel the Hunt" in the README and Mod Portal description.
 - Guard zones: while a hunter is away (returning, restocking or held up), the other hunters of its group take over its sector, and the sectors are split again when it is back.
 
 ### Developer
