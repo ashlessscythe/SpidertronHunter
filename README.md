@@ -2,7 +2,7 @@
 
 Autonomous Spidertron AI for **Factorio 2.1**.
 
-[![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20me-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/tonyagua)
+[![Fuel the Hunt on Ko-fi](https://img.shields.io/badge/Ko--fi-Fuel%20the%20Hunt-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/tonyagua)
 
 **Hunter** mode searches for enemies, paths around lakes, kites at range, retreats when damaged or low on ammo, then returns home to restock/repair.
 

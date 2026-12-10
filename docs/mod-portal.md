@@ -20,7 +20,7 @@ https://raw.githubusercontent.com/ashlessscythe/SpidertronHunter/public/media/re
 
 > **Give your Spidertrons a mission.**
 
-[![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20me-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/tonyagua)
+[![Fuel the Hunt on Ko-fi](https://img.shields.io/badge/Ko--fi-Fuel%20the%20Hunt-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/tonyagua)
 
 Put your idle Spidertrons to work. Hunters track down and destroy enemy bases, Scouts chart unexplored terrain, and both head home on their own to repair and restock—all driven by vanilla Spidertron autopilot.
 
@@ -287,9 +287,9 @@ All architecture, implementation, testing, balancing, and release decisions are 
 
 ---
 
-# Support
+# Fuel the Hunt
 
-If you enjoy the mod, you can support its development on Ko-fi:
+If you enjoy the mod, you can keep the hunt going by chipping in on Ko-fi:
 
 https://ko-fi.com/tonyagua
 
