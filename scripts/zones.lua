@@ -4,6 +4,7 @@ local util = require("scripts.util")
 local settings_mod = require("scripts.settings")
 local movement = require("scripts.movement")
 local pathfinder = require("scripts.pathfinder")
+local States = require("scripts.states")
 
 local M = {}
 
@@ -381,12 +382,15 @@ local function set_route(ai, plan_entry)
   end
 end
 
---- Split every group's zones between its active hunters and redraw them.
+--- Split every group's zones between its hunters that are on post and redraw them. A hunter away
+--- restocking keeps its route (so it resumes on return) but is left out of the split, so the
+--- others cover its sector meanwhile.
 function M.reassign()
   storage.zones_dirty = false
   local spacing = settings_mod.get().zone_point_spacing or settings_mod.DEFAULTS.zone_point_spacing
 
-  local members = {} -- [force][surface][group] = AI records
+  local members = {} -- key -> AI records on post
+  local away = {} -- key -> AI records off post
   local hunters = {}
   for _, ai in pairs(storage.spiders or {}) do
     local e = ai.entity
@@ -402,8 +406,13 @@ function M.reassign()
   for _, ai in ipairs(hunters) do
     local e = ai.entity
     local key = e.force.index .. "/" .. e.surface_index .. "/" .. M.group_name(e)
-    members[key] = members[key] or {}
-    table.insert(members[key], ai)
+    if States.is_away(ai.state) then
+      away[key] = away[key] or {}
+      table.insert(away[key], ai)
+    else
+      members[key] = members[key] or {}
+      table.insert(members[key], ai)
+    end
   end
 
   local groups = {} -- key -> zones
@@ -432,10 +441,12 @@ function M.reassign()
     end
   end
 
-  for key, list in pairs(members) do
-    if not groups[key] then
-      for _, ai in ipairs(list) do
-        set_route(ai, nil)
+  for _, by_key in ipairs({ members, away }) do
+    for key, list in pairs(by_key) do
+      if not groups[key] then
+        for _, ai in ipairs(list) do
+          set_route(ai, nil)
+        end
       end
     end
   end

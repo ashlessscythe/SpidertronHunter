@@ -15,6 +15,20 @@ States.WAITING = "waiting"
 States.SCOUT_EXPLORE = "scout-explore"
 States.ZONE_PATROL = "zone-patrol"
 
+--- States in which a hunter is off its post (heading home, restocking, held up); guard zones
+--- hand its sectors to the hunters that are still out.
+local AWAY = {
+  [States.RETURNING] = true,
+  [States.RESTOCKING] = true,
+  [States.WAITING] = true,
+}
+
+--- @param state string?
+--- @return boolean
+function States.is_away(state)
+  return AWAY[state] == true
+end
+
 -- Skip patrol↔search chatter; only surface meaningful phase changes.
 local DEBUG_FLYING = {
   moving = true,
@@ -49,8 +63,12 @@ function States.transition(ai, new_state)
   if old then
     old.exit(ai)
   end
+  local was_away = AWAY[ai.state] == true
   ai.state = new_state
   ai.state_entered_tick = game.tick
+  if was_away ~= (AWAY[new_state] == true) and storage then
+    storage.zones_dirty = true
+  end
   local neu = handlers[new_state]
   if neu then
     neu.enter(ai)

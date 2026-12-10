@@ -4,6 +4,14 @@ All notable changes to Spidertron Hunter are documented here.
 
 ## [Unreleased]
 
+### Changed
+
+- Guard zones: while a hunter is away (returning, restocking or held up), the other hunters of its group take over its sector, and the sectors are split again when it is back.
+
+### Developer
+
+- Unit tests for the restock re-split and a visual in-game scenario for it.
+
 ## [0.2.20] - 2026-12-07
 
 ### Added

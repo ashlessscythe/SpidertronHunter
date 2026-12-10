@@ -104,3 +104,76 @@ end)
 harness.run("zones: a pause of 0 moves on at once", function()
   harness.assert_eq(departure_tick(0), 0)
 end)
+
+--- Run zones.reassign with a stubbed world: hunters is a list of {unit, state}, all in group "g".
+local function reassign_world(hunters)
+  local movement = require("scripts.movement")
+  local pathfinder = require("scripts.pathfinder")
+  local go_to, snap = movement.go_to, pathfinder.snap_to_land
+  movement.go_to = function() end
+  pathfinder.snap_to_land = function(_, p) return p end
+  local drawn = function() return { id = 0 } end
+  rendering = { get_object_by_id = function() end, draw_rectangle = drawn, draw_circle = drawn }
+  game = { tick = 0, get_surface = function() return {} end }
+  storage = { spiders = {}, zones = {}, settings_cache = setmetatable({ zone_point_spacing = 64 }, {
+    __index = require("scripts.settings").DEFAULTS,
+  }) }
+  local ais = {}
+  for _, h in ipairs(hunters) do
+    local e = {
+      valid = true, unit_number = h.unit, entity_label = "g", surface_index = 1,
+      force = { index = 1 }, position = { x = 0, y = 0 }, name = "spidertron",
+    }
+    local ai = { entity = e, unit_number = h.unit, state = h.state, role = "hunter" }
+    storage.spiders[h.unit] = ai
+    ais[h.unit] = ai
+  end
+  zones.add(1, 1, "g", { left_top = { x = 0, y = 0 }, right_bottom = { x = 256, y = 64 } })
+  zones.reassign()
+  local function restore()
+    movement.go_to, pathfinder.snap_to_land = go_to, snap
+    storage, game, rendering = nil, nil, nil
+  end
+  return ais, restore
+end
+
+harness.run("zones: a hunter away restocking hands its sector to the others", function()
+  local ais, restore = reassign_world({ { unit = 1, state = "zone-patrol" }, { unit = 2, state = "zone-patrol" } })
+  harness.assert_eq(#ais[1].route, 2)
+  harness.assert_eq(#ais[2].route, 2)
+  ais[2].state = "restocking"
+  zones.mark_dirty()
+  zones.reassign()
+  harness.assert_eq(#ais[1].route, 4)
+  harness.assert_true(ais[2].route ~= nil, "away hunter lost its route")
+  ais[2].state = "zone-patrol"
+  zones.reassign()
+  harness.assert_eq(#ais[1].route, 2)
+  harness.assert_eq(#ais[2].route, 2)
+  restore()
+end)
+
+harness.run("zones: returning and waiting count as away, reengaging does not", function()
+  local States = require("scripts.states")
+  harness.assert_true(States.is_away("returning"))
+  harness.assert_true(States.is_away("restocking"))
+  harness.assert_true(States.is_away("waiting"))
+  harness.assert_true(not States.is_away("reengaging"))
+  harness.assert_true(not States.is_away("zone-patrol"))
+end)
+
+harness.run("zones: removing the zones clears the route of an away hunter too", function()
+  local ais, restore = reassign_world({ { unit = 1, state = "restocking" } })
+  zones.remove(1, 1, "g")
+  zones.reassign()
+  harness.assert_eq(ais[1].route, nil)
+  restore()
+end)
+
+harness.run("zones: a group with every hunter away keeps their routes", function()
+  local ais, restore = reassign_world({ { unit = 1, state = "zone-patrol" } })
+  ais[1].state = "returning"
+  zones.reassign()
+  harness.assert_true(ais[1].route ~= nil)
+  restore()
+end)

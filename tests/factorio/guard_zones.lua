@@ -3,6 +3,7 @@ local H = require("tests/factorio/helpers")
 local ai_mod = require("scripts.ai")
 local zones = require("scripts.zones")
 local manager_gui = require("scripts.manager_gui")
+local States = require("scripts.states")
 
 local function ai_of(spider) return storage.spiders[spider.unit_number] end
 local function in_box(p, x1, x2) return p.x >= x1 and p.x <= x2 end
@@ -123,6 +124,41 @@ describe("guard zones", function()
         ammo.insert({ name = "rocket", count = 200 })
         phase = "refilled"
       elseif phase == "refilled" and state == "zone-patrol" and spider.position.x > 20 then
+        done()
+      end
+    end)
+  end)
+
+  test("a hunter away restocking: the other covers the whole zone, then they share again", function()
+    async(10800)
+    set_setting("sh-zone-pause-ticks", 60)
+    H.zoom_to(0, 0, 0.25)
+    local a, b = guard(-5, 0, "pair"), guard(5, 0, "pair")
+    -- 256 wide = 4 patrol points, so two hunters get 2 each (and one alone gets all 4).
+    zones.add(a.force.index, a.surface_index, "pair", area(-128, -32, 128, 32))
+    local ammo = a.get_inventory(defines.inventory.spider_ammo)
+    local phase = "guarding"
+    local min_x, max_x
+    on_tick(function()
+      local state = ai_of(a).state
+      if phase == "guarding" and game.tick > 600 and state == "zone-patrol" then
+        ammo.clear()
+        phase = "away"
+      elseif phase == "away" and States.is_away(state) then
+        -- Zones are reassigned on the tick after the state change, so wait for the takeover
+        -- (the scenario's time limit fails the test if it never happens).
+        if #ai_of(b).route == 4 then
+          min_x, max_x = b.position.x, b.position.x
+          phase = "covering"
+        end
+      elseif phase == "covering" then
+        min_x, max_x = math.min(min_x, b.position.x), math.max(max_x, b.position.x)
+        if min_x < -50 and max_x > 50 then
+          ammo.insert({ name = "rocket", count = 200 })
+          phase = "refilled"
+        end
+      elseif phase == "refilled" and state == "zone-patrol" then
+        assert(#ai_of(a).route == 2 and #ai_of(b).route == 2, "sectors were not shared again")
         done()
       end
     end)
